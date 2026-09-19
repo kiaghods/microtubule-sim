@@ -10,6 +10,7 @@ def brownian(
     dt: float, 
     delta: float,
     out: npt.NDArray[np.float64] | None,
+    bounds: tuple[float, float] | None = None,
 ) -> npt.NDArray[np.float64]:
 
     """
@@ -44,8 +45,12 @@ def brownian(
 
     Returns
     -------
-    A numpy array of floats with shape `x0.shape + (n,)`.
-    
+    Trajectory of shape `x0.shape + (n,)`. If `out` has the same shape as `x0`
+    and `n == 1`, the new position is written into `out` with no extra time axis.
+
+    If `bounds=(lo, hi)` is given, each coordinate is reflected into [lo, hi]
+    after every step (motors bounce off the box walls instead of leaving).
+
     Note that the initial value `x0` is not included in the returned array.
     """
     
@@ -53,7 +58,17 @@ def brownian(
 
     # generate n numbers from normal distribution for each element of x0
     r = norm.rvs(size=x0.shape + (n,), scale=delta*sqrt(dt))
-    path = np.cumsum(r, axis=-1) + x0[..., np.newaxis]
+
+    if bounds is None:
+        path = np.cumsum(r, axis=-1) + x0[..., np.newaxis]
+    else:
+        lo, hi = bounds
+        pos = np.array(x0, dtype=float, copy=True)
+        path = np.empty(r.shape)
+        for i in range(n):
+            for j in range(pos.size):
+                pos[j] = max(lo, min(hi, pos[j]))
+            path[..., i] = pos
 
 
     if out is None:

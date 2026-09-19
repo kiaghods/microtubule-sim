@@ -11,9 +11,10 @@ We assume we are in a 75x75x75 micrometer box
 rng = np.random.default_rng(seed=42)
 
 # Parameters
-M = 100             # number of microtubules
+BOX = 50.0        # um, cube side length
+M = 500             # number of microtubules
 N = 100            # number of motors
-speed = 18.0       # um/min
+speed = 1.8        # um/min
 k_on = 100         # 1/min
 k_off = 0.1        # 1/min
 dt = 5 / 60        # 5 seconds = 1/12 min
@@ -24,7 +25,8 @@ binding_distance = 10 # um
 microtubules = [
     Microtubule(
         origin = np.r_[
-            rng.uniform(10, 65, size=2), # random 2d point with vals between 0,50
+            rng.uniform(5, 20),
+            rng.uniform(5, 45),
             0],  # fixed to z = 0
         direction = np.array([1.0, 0.0, 0.0]),
         length = np.random.uniform(5, 30) # what is reasonable physical constraint on the length?
@@ -40,7 +42,8 @@ motors = [
         s=0.0,
         speed=speed,
         position=np.r_[
-            rng.uniform(5,50,size=3) # random 3d point between 5,50
+            rng.uniform(5,45,size=2),
+            rng.uniform(2,15) 
             ], 
     )
     for _ in range(N)
@@ -52,7 +55,7 @@ for motor in motors:
 
 # Run simulation
 time = 0.0
-viewer = Viewer(box=75.0, plot_every=12)
+viewer = Viewer(box=BOX, plot_every=12)
 
 while time < total_time:
 
@@ -94,7 +97,7 @@ while time < total_time:
                     )
             
             else: 
-                motor.brownian_step(dt=dt)
+                motor.brownian_step(dt=dt, bounds=(0.0, BOX))
 
 
     n_bound = sum(motor.is_bound() for motor in motors)

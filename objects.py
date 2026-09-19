@@ -88,8 +88,15 @@ class Motor:
         if self.s > self.microtubule.length or self.s < 0.0:
             self.unbind()
 
-    def brownian_step(self, dt: float) -> None:
+    def brownian_step(self, dt: float, bounds: tuple[float, float] | None = None) -> None:
         if self.is_bound():
             raise ValueError("Cannot be bound to a microtubule and take a brownian step!")
 
-        brownian(self.position, n=1, dt=dt, delta=self.speed, out=self.position)
+        brownian(
+            self.position,
+            n=1,
+            dt=dt,
+            delta=self.speed,
+            out=self.position,
+            bounds=bounds,
+        )
