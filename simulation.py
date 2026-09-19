@@ -4,20 +4,21 @@ from objects import Microtubule, Motor
 from visualize import Viewer
 
 '''
-We assume we are in a 75x75x75 micrometer box
+We assume we are in a 500x500x10 micrometer box
 '''
 
 # fix seed for random number generation so we can reproduce results
 rng = np.random.default_rng(seed=42)
 
 # Parameters
-BOX = 50.0        # um, cube side length
+BOX = 500.0        # um, square side length
+ZLIM = 10.0        # um, max height achievable
 M = 500             # number of microtubules
 N = 100            # number of motors
-speed = 1.8        # um/min
+speed = 30         # um/min, 600nm/sec
 k_on = 100         # 1/min
-k_off = 0.1        # 1/min
-dt = 5 / 60        # 5 seconds = 1/12 min
+k_off = 0.1        # 1/min 
+dt = 1 / 60        # 1 seconds = 1/60 min
 total_time = 1000.0  # minutes
 binding_distance = 10 # um
 
@@ -25,11 +26,11 @@ binding_distance = 10 # um
 microtubules = [
     Microtubule(
         origin = np.r_[
-            rng.uniform(5, 20),
-            rng.uniform(5, 45),
+            rng.uniform(5, 300),
+            rng.uniform(5, 495),
             0],  # fixed to z = 0
         direction = np.array([1.0, 0.0, 0.0]),
-        length = np.random.uniform(5, 30) # what is reasonable physical constraint on the length?
+        length = np.random.uniform(100, 300) # what is reasonable physical constraint on the length?
     )
     for _ in range(M)
 ]
@@ -42,8 +43,8 @@ motors = [
         s=0.0,
         speed=speed,
         position=np.r_[
-            rng.uniform(5,45,size=2),
-            rng.uniform(2,15) 
+            rng.uniform(5,495,size=2),
+            rng.uniform(1,8) 
             ], 
     )
     for _ in range(N)
@@ -55,7 +56,7 @@ for motor in motors:
 
 # Run simulation
 time = 0.0
-viewer = Viewer(box=BOX, plot_every=12)
+viewer = Viewer(box=BOX, zlim=ZLIM, plot_every=12)
 
 while time < total_time:
 

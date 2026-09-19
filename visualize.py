@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 
 
 class Viewer:
-    def __init__(self, box=100.0, plot_every=12):
+    def __init__(self, box=100.0, zlim = 10.0, plot_every=12):
         self.plot_every = plot_every
         self.step = 0
         self.times = []
@@ -13,11 +13,13 @@ class Viewer:
         self.fig = plt.figure(figsize=(8, 7))
         self.ax = self.fig.add_subplot(111, projection="3d")
         self.box = box
+        self.zlim = zlim
 
     def update(self, microtubules, motors, time, n_bound):
         self.times.append(time)
         self.n_bound_hist.append(n_bound)
         self.step += 1
+        n_unbound = len(motors) - n_bound
 
         if self.step % self.plot_every != 1:
             return
@@ -45,11 +47,13 @@ class Viewer:
 
         ax.set_xlim(0, self.box)
         ax.set_ylim(0, self.box)
-        ax.set_zlim(0, self.box)
+        ax.set_zlim(0, self.zlim)
         ax.set_xlabel("x (um)")
         ax.set_ylabel("y (um)")
         ax.set_zlabel("z (um)")
-        ax.set_title(f"t = {time:.1f} min, {n_bound} bound")
+        ax.set_title(
+            f"t = {time:.1f} min\n"
+            f"Bound: {n_bound}      Unbound: {n_unbound}")
         ax.legend(loc="upper right")
         plt.pause(0.001)
 
