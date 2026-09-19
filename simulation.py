@@ -1,0 +1,104 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+from objects import Microtubule, Motor
+
+'''
+We assume we are in a 75x75x75 micrometer box
+'''
+
+# fix seed for random number generation so we can reproduce results
+rng = np.random.default_rng(seed=42)
+
+# Parameters
+M = 30             # number of microtubules
+N = 100            # number of motors
+speed = 18.0       # um/min
+k_on = 100         # 1/min
+k_off = 0.1        # 1/min
+dt = 5 / 60        # 5 seconds = 1/12 min
+total_time = 1000.0  # minutes
+binding_distance = 10 # um
+
+
+microtubules = [
+    Microtubule(
+        origin = np.r_[
+            rng.uniform(0, 50, size=2), # random 2d point with vals between 0,50
+            0],  # fixed to z = 0
+        direction = np.array([1.0, 0.0, 0.0]),
+        length = np.random.uniform(5, 30) # what is reasonable physical constraint on the length?
+    )
+    for _ in range(M)
+]
+
+
+# Create motors, initially unbound
+motors = [
+    Motor(
+        None,
+        s=0.0,
+        speed=speed,
+        position=np.r_[
+            rng.uniform(5,50,size=3) # random 3d point between 5,50
+            ], 
+    )
+    for _ in range(N)
+]
+
+# Give each motor its first binding time
+for motor in motors:
+    motor.next_event_time = np.random.exponential(1 / k_on)
+
+# Run simulation
+time = 0.0
+
+while time < total_time:
+
+    for motor in motors:
+
+        if motor.is_bound():
+
+            # Unbinding event
+            if time >= motor.next_event_time:
+                motor.unbind()
+
+                motor.next_event_time = (
+                    time + np.random.exponential(1 / k_on)
+                )
+            else: 
+                # Walk if bound
+                motor.microtubule_step(dt)
+
+        else: # we are not bound
+            
+            # a motor binds within some distance of microtubule, 
+            # then binds randomly according to dist
+
+            closest_mt = min(
+                microtubules,
+                key = lambda mt: mt.distance_to_point(motor.position)
+            )
+            closest_distance = closest_mt.distance_to_point(motor.position)
+
+            # Binding event
+            if closest_distance <= binding_distance and time >= motor.next_event_time:
+                    mt = closest_mt
+                    s = np.random.uniform(0, mt.length)
+
+                    motor.bind(mt, s)
+
+                    motor.next_event_time = (
+                        time + np.random.exponential(1 / k_off)
+                    )
+            
+            else: 
+                motor.brownian_step(dt=dt)
+
+
+    # Count bound motors
+    n_bound = sum(motor.is_bound() for motor in motors)
+
+    print(f"t = {time:.2f} min: {n_bound} bound")
+
+    time += dt
