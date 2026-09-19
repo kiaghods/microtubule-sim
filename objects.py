@@ -70,6 +70,11 @@ class Motor:
         self.microtubule = None
         self.s = None
 
+    def xyz(self) -> npt.NDArray[np.float64]:
+        if self.is_bound():
+            return self.microtubule.position(self.s)
+        return self.position
+
     def current_position(self) -> npt.NDArray[np.float64]:
         if not self.is_bound():
             raise ValueError("Unbound motor has no position on a microtubule!")

@@ -1,7 +1,7 @@
 import numpy as np
-import matplotlib.pyplot as plt
 
 from objects import Microtubule, Motor
+from visualize import Viewer
 
 '''
 We assume we are in a 75x75x75 micrometer box
@@ -11,7 +11,7 @@ We assume we are in a 75x75x75 micrometer box
 rng = np.random.default_rng(seed=42)
 
 # Parameters
-M = 30             # number of microtubules
+M = 100             # number of microtubules
 N = 100            # number of motors
 speed = 18.0       # um/min
 k_on = 100         # 1/min
@@ -24,7 +24,7 @@ binding_distance = 10 # um
 microtubules = [
     Microtubule(
         origin = np.r_[
-            rng.uniform(0, 50, size=2), # random 2d point with vals between 0,50
+            rng.uniform(10, 65, size=2), # random 2d point with vals between 0,50
             0],  # fixed to z = 0
         direction = np.array([1.0, 0.0, 0.0]),
         length = np.random.uniform(5, 30) # what is reasonable physical constraint on the length?
@@ -52,6 +52,7 @@ for motor in motors:
 
 # Run simulation
 time = 0.0
+viewer = Viewer(box=75.0, plot_every=12)
 
 while time < total_time:
 
@@ -96,9 +97,10 @@ while time < total_time:
                 motor.brownian_step(dt=dt)
 
 
-    # Count bound motors
     n_bound = sum(motor.is_bound() for motor in motors)
-
     print(f"t = {time:.2f} min: {n_bound} bound")
+    viewer.update(microtubules, motors, time, n_bound)
 
     time += dt
+
+viewer.show_occupancy()
