@@ -62,7 +62,6 @@ def brownian(
     if bounds is None:
         path = np.cumsum(r, axis=-1) + x0[..., np.newaxis]
     else:
-        lo, hi = bounds
         pos = np.array(x0, dtype=float, copy=True)
         path = np.empty(r.shape)
         for i in range(n):
@@ -71,6 +70,7 @@ def brownian(
 
             # Reflect at boundaries
             for j in range(pos.size):
+                lo, hi = bounds[j]
                 if pos[j] < lo:
                     pos[j] = 2 * lo - pos[j]
 

@@ -1,6 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from objects import fluid_velocity
+from hydrodynamics import fluid_velocity
 
 class Viewer:
     def __init__(self, box=100.0, zlim = 10.0, plot_every=12):

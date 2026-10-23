@@ -90,7 +90,7 @@ class Motor:
         if self.s > self.microtubule.length or self.s < 0.0:
             self.unbind()
 
-    def brownian_step(self, dt: float, bounds: tuple[float, float] | None = None) -> None:
+    def brownian_step(self, dt: float, bounds: list[tuple[float, float]] | None = None) -> None:
         if self.is_bound():
             raise ValueError("Cannot be bound to a microtubule and take a brownian step!")
 
@@ -102,21 +102,3 @@ class Motor:
             out=self.position,
             bounds=bounds,
         )
-
-# force is 6 picoNewton
-def stokeslet_green(R, mu=10**-3, Fm = 10):
-    G = (1/(8*np.pi*mu)) * (np.eye(3)/np.linalg.norm(R) + np.outer(R,R)/(np.linalg.norm(R)**3))
-    F = [Fm, 0, 0]
-    return np.matmul(G, F)
-
-
-# what is velocity at a given position
-def fluid_velocity(position, motors):
-    velocities = np.zeros(3)
-    for i in range(len(motors)):
-        if motors[i].is_bound():
-            x0 = motors[i].xyz()
-            R = position - x0
-            velocities += stokeslet_green(R)
-
-    return velocities

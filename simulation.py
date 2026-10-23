@@ -1,6 +1,7 @@
 import numpy as np
 
-from objects import Microtubule, Motor, fluid_velocity
+from objects import Microtubule, Motor
+from hydrodynamics import fluid_velocity
 from visualize import Viewer
 
 '''
@@ -11,16 +12,16 @@ We assume we are in a 500x500x10 micrometer box
 rng = np.random.default_rng(seed=42)
 
 # Parameters
-BOX = 500.0        # um, square side length
-ZLIM = 10.0        # um, max height achievable
-M = 100             # number of microtubules
-N = 100            # number of motors
-speed = 15         # um/min, 600nm/sec
-k_on = 100         # 1/min
-k_off = 0.1        # 1/min 
-dt = 1 / 60        # 1 seconds = 1/60 min
-total_time = 1000.0  # minutes
-binding_distance = 2 # um
+BOX = 500.0            # um, square side length
+ZLIM = 10.0            # um, max height achievable
+M = 1                # number of microtubules
+N = 5                # number of motors
+speed = 15             # um/min, 600nm/sec
+k_on = 100             # 1/min
+k_off = 0.1            # 1/min 
+dt = 1 / 60            # 1 seconds = 1/60 min
+total_time = 1000.0    # minutes
+binding_distance = 2.  # um
 diffusion_coefficient = 1.0
 
 
@@ -101,7 +102,7 @@ while time < total_time:
                     )
             
             else: 
-                motor.brownian_step(dt=dt, bounds=(0.0, BOX))
+                motor.brownian_step(dt=dt, bounds=[(0, BOX), (0, BOX), (0, ZLIM)])
 
 
     n_bound = sum(motor.is_bound() for motor in motors)
