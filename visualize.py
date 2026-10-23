@@ -1,6 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
-
+from objects import fluid_velocity
 
 class Viewer:
     def __init__(self, box=100.0, zlim = 10.0, plot_every=12):
@@ -44,6 +44,37 @@ class Viewer:
                 attached[:, 0], attached[:, 1], attached[:, 2],
                 c="C3", s=22, label="bound",
             )
+
+        # Plot fluid velocity field on an x-y slice
+        z_slice = 1.0
+        n_grid = 12
+
+        xs = np.linspace(0, self.box, n_grid)
+        ys = np.linspace(0, self.box, n_grid)
+        X, Y = np.meshgrid(xs, ys)
+
+        U = np.zeros_like(X)
+        V = np.zeros_like(Y)
+        W = np.zeros_like(X)
+
+        for i in range(n_grid):
+            for j in range(n_grid):
+                point = np.array([X[i, j], Y[i, j], z_slice])
+
+                u = fluid_velocity(point, motors)
+
+                U[i, j] = u[0]
+                V[i, j] = u[1]
+                W[i, j] = u[2]
+
+        Z = np.full_like(X, z_slice)
+
+        ax.quiver(
+            X, Y, Z,
+            U, V, W,
+            normalize=True,
+            length=15,
+        )
 
         ax.set_xlim(0, self.box)
         ax.set_ylim(0, self.box)

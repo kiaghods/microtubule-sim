@@ -1,6 +1,6 @@
 import numpy as np
 
-from objects import Microtubule, Motor
+from objects import Microtubule, Motor, fluid_velocity
 from visualize import Viewer
 
 '''
@@ -13,14 +13,15 @@ rng = np.random.default_rng(seed=42)
 # Parameters
 BOX = 500.0        # um, square side length
 ZLIM = 10.0        # um, max height achievable
-M = 500             # number of microtubules
+M = 100             # number of microtubules
 N = 100            # number of motors
-speed = 30         # um/min, 600nm/sec
+speed = 15         # um/min, 600nm/sec
 k_on = 100         # 1/min
 k_off = 0.1        # 1/min 
 dt = 1 / 60        # 1 seconds = 1/60 min
 total_time = 1000.0  # minutes
-binding_distance = 10 # um
+binding_distance = 2 # um
+diffusion_coefficient = 1.0
 
 
 microtubules = [
@@ -41,6 +42,7 @@ motors = [
     Motor(
         None,
         s=0.0,
+        diffusion = diffusion_coefficient,
         speed=speed,
         position=np.r_[
             rng.uniform(5,495,size=2),
@@ -61,7 +63,7 @@ viewer = Viewer(box=BOX, zlim=ZLIM, plot_every=12)
 while time < total_time:
 
     for motor in motors:
-
+        u = fluid_velocity(motor.position, motors)
         if motor.is_bound():
 
             # Unbinding event
@@ -79,6 +81,7 @@ while time < total_time:
             
             # a motor binds within some distance of microtubule, 
             # then binds randomly according to dist
+            motor.position += u*dt
 
             closest_mt = min(
                 microtubules,

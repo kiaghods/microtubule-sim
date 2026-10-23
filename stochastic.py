@@ -66,10 +66,18 @@ def brownian(
         pos = np.array(x0, dtype=float, copy=True)
         path = np.empty(r.shape)
         for i in range(n):
-            for j in range(pos.size):
-                pos[j] = max(lo, min(hi, pos[j]))
-            path[..., i] = pos
+            # Take Brownian step
+            pos += r[..., i]
 
+            # Reflect at boundaries
+            for j in range(pos.size):
+                if pos[j] < lo:
+                    pos[j] = 2 * lo - pos[j]
+
+                if pos[j] > hi:
+                    pos[j] = 2 * hi - pos[j]
+
+            path[..., i] = pos
 
     if out is None:
         return path

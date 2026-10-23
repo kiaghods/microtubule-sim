@@ -50,6 +50,7 @@ class Motor:
         microtubule: Microtubule | None, 
         s: float | None, 
         speed: float, # distribution, gaussian?
+        diffusion: float,
         position: npt.NDArray[np.float64] | None,
         ) -> None:
 
@@ -57,6 +58,7 @@ class Motor:
         self.s = s
         self.speed = speed
         self.position = position
+        self.diffusion = diffusion
 
     def is_bound(self) -> bool:
         return self.microtubule is not None
@@ -96,7 +98,25 @@ class Motor:
             self.position,
             n=1,
             dt=dt,
-            delta=self.speed,
+            delta=np.sqrt(2*self.diffusion),
             out=self.position,
             bounds=bounds,
         )
+
+# force is 6 picoNewton
+def stokeslet_green(R, mu=10**-3, Fm = 10):
+    G = (1/(8*np.pi*mu)) * (np.eye(3)/np.linalg.norm(R) + np.outer(R,R)/(np.linalg.norm(R)**3))
+    F = [Fm, 0, 0]
+    return np.matmul(G, F)
+
+
+# what is velocity at a given position
+def fluid_velocity(position, motors):
+    velocities = np.zeros(3)
+    for i in range(len(motors)):
+        if motors[i].is_bound():
+            x0 = motors[i].xyz()
+            R = position - x0
+            velocities += stokeslet_green(R)
+
+    return velocities
