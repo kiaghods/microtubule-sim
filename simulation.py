@@ -19,7 +19,7 @@ N = 100                   # number of motors
 speed = 15               # um/min, 600nm/sec
 k_on = 100               # 1/min
 k_off = 0.1              # 1/min 
-dt = 1 / 60              # 1 seconds = 1/60 min
+dt = (1 / 60)/100              # 1 seconds = 1/60 min
 total_time = 1000.0      # minutes
 binding_distance = 2.5   # um
 diffusion_coefficient = 1.0
@@ -64,7 +64,6 @@ viewer = Viewer(box=BOX, zlim=ZLIM, plot_every=12)
 while time < total_time:
 
     for motor in motors:
-        u = stresslet(motor.position, motors)
         if motor.is_bound():
 
             # Unbinding event
@@ -82,6 +81,7 @@ while time < total_time:
             
             # a motor binds within some distance of microtubule, 
             # then binds randomly according to dist
+            u = stresslet(motor.position, motors)
             motor.position += u*dt
 
             closest_mt = min(
